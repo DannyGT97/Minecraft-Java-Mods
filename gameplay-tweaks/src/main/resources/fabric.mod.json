@@ -3,15 +3,17 @@
   "id": "gameplaytweaks",
   "version": "${version}",
   "name": "Gameplay Tweaks",
-  "description": "Client-side visual options, reach-around block placement and a mob-spawn light mesh.",
+  "description": "Visual and gameplay tweaks, including viewing villager inventories and renewable Trial Chamber vaults.",
   "authors": ["dannygt97"],
   "license": "MIT",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": ["com.dannygt97.gameplaytweaks.GameplayTweaks"],
     "client": ["com.dannygt97.gameplaytweaks.client.GameplayTweaksClient"],
     "modmenu": ["com.dannygt97.gameplaytweaks.client.GameplayTweaksModMenu"]
   },
   "mixins": [
+    "gameplaytweaks.mixins.json",
     { "config": "gameplaytweaks.client.mixins.json", "environment": "client" }
   ],
   "depends": {
@@ -19,5 +21,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "breaks": {
+    "renewabletrialchambers": "*"
   }
 }

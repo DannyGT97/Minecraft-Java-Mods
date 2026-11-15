@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +61,7 @@ public final class ReachAroundPlacement {
 				Direction hitFace = towardView.getOpposite();
 				if (!canPlaceAt(minecraft, player, stack, supportPos, target, hitFace)) continue;
 				if (HoloprintCompat.owns(target)) return null;
-				return makeHit(target, hitFace);
+				return makeHit(target, hitFace, ((BlockItem) stack.getItem()).getBlock() instanceof SlabBlock);
 			}
 		}
 		return null;
@@ -80,10 +81,16 @@ public final class ReachAroundPlacement {
 			&& player.mayUseItemAt(target, hitFace, stack);
 	}
 
-	private static BlockHitResult makeHit(BlockPos target, Direction hitFace) {
+	private static BlockHitResult makeHit(BlockPos target, Direction hitFace, boolean slab) {
 		// BridgingMod's default target marks the placement voxel itself as the
 		// hit block and uses inside=true so BlockPlaceContext resolves the
 		// intended support face without requiring a visible face raycast.
+		if (slab) {
+			// A slab's half comes from the clicked face and height: clicking the bottom face of the voxel,
+			// high up in it, always gives the top half, flush with the top of the block being bridged from.
+			return new BlockHitResult(new Vec3(target.getX() + 0.5D, target.getY() + 0.75D, target.getZ() + 0.5D),
+				Direction.DOWN, target, true);
+		}
 		return new BlockHitResult(Vec3.atCenterOf(target), hitFace, target, true);
 	}
 }

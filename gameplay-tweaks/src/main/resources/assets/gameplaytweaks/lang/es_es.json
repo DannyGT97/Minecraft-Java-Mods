@@ -6,11 +6,19 @@
   "gameplaytweaks.config.category.lighting.desc": "Ajusta el brillo del mundo en el cliente y muestra dónde pueden aparecer mobs.",
   "gameplaytweaks.config.category.gameplay": "Jugabilidad",
   "gameplaytweaks.config.category.gameplay.desc": "Asistencia opcional para colocar bloques.",
+  "gameplaytweaks.config.category.trial_chambers": "Cámaras de pruebas",
+  "gameplaytweaks.config.category.trial_chambers.desc": "Hace que las cámaras (vaults) de las Trial Chambers vuelvan a dar recompensa al mismo jugador pasado un tiempo. Se aplica en el servidor del mundo: en un solo jugador y LAN es este ajuste, en un servidor dedicado es el config/gameplaytweaks-server.properties del servidor.",
   "gameplaytweaks.config.fog.overworld": "Niebla del Overworld: %s",
   "gameplaytweaks.config.fog.nether": "Niebla del Nether: %s",
   "gameplaytweaks.config.fog.end": "Niebla del End: %s",
   "gameplaytweaks.config.fullbright": "Brillo máximo: %s",
   "gameplaytweaks.config.light_mesh": "Malla de luz para aparición de mobs: %s",
   "gameplaytweaks.config.light_mesh_opacity": "Opacidad de la malla de luz: %s",
-  "gameplaytweaks.config.bridging": "Bridging al estilo Bedrock: %s"
+  "gameplaytweaks.config.bridging": "Bridging al estilo Bedrock: %s",
+  "gameplaytweaks.config.villager_inventory": "Ver inventario del aldeano: %s",
+  "gameplaytweaks.config.protect_budding_amethyst": "Proteger amatista en brote: %s",
+  "gameplaytweaks.config.renewable_vaults": "Cámaras renovables: %s",
+  "gameplaytweaks.config.vault_cooldown": "Tiempo de renovación: %s",
+  "gameplaytweaks.villager_inventory.title": "Inventario del aldeano",
+  "gameplaytweaks.villager_inventory.empty": "Vacío"
 }

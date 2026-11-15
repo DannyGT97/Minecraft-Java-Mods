@@ -17,6 +17,8 @@ public final class GameplayTweaksConfig {
 	private static final String BRIDGING = "bridging";
 	private static final String LIGHT_MESH = "lightMesh";
 	private static final String LIGHT_MESH_OPACITY = "lightMeshOpacity";
+	private static final String VILLAGER_INVENTORY = "villagerInventory";
+	private static final String PROTECT_BUDDING_AMETHYST = "protectBuddingAmethyst";
 	private static final Properties VALUES = new Properties();
 	private static final Path CONFIG_DIR = FabricLoader.getInstance().getConfigDir();
 	private static final Path FILE = CONFIG_DIR.resolve("gameplaytweaks.properties");
@@ -37,6 +39,8 @@ public final class GameplayTweaksConfig {
 			VALUES.putIfAbsent(BRIDGING, "false");
 			VALUES.putIfAbsent(LIGHT_MESH, "false");
 			VALUES.putIfAbsent(LIGHT_MESH_OPACITY, "100");
+			VALUES.putIfAbsent(VILLAGER_INVENTORY, "false");
+			VALUES.putIfAbsent(PROTECT_BUDDING_AMETHYST, "false");
 			loaded = true;
 			save();
 		} catch (IOException e) {
@@ -69,6 +73,11 @@ public final class GameplayTweaksConfig {
 	public static void setBridgingEnabled(boolean value) { set(BRIDGING, value); }
 	public static boolean isLightMeshEnabled() { return get(LIGHT_MESH); }
 	public static void setLightMeshEnabled(boolean value) { set(LIGHT_MESH, value); }
+	public static boolean isVillagerInventoryEnabled() { return get(VILLAGER_INVENTORY); }
+	public static void setVillagerInventoryEnabled(boolean value) { set(VILLAGER_INVENTORY, value); }
+	/** When on, budding amethyst cannot be broken outside creative mode. */
+	public static boolean isBuddingAmethystProtected() { return get(PROTECT_BUDDING_AMETHYST); }
+	public static void setBuddingAmethystProtected(boolean value) { set(PROTECT_BUDDING_AMETHYST, value); }
 	/** How opaque the light mesh is, in percent (10 to 100). */
 	public static synchronized int getLightMeshOpacity() {
 		ensureLoaded();

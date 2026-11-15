@@ -6,11 +6,19 @@
   "gameplaytweaks.config.category.lighting.desc": "Adjust client-side world brightness and show where mobs can spawn.",
   "gameplaytweaks.config.category.gameplay": "Gameplay",
   "gameplaytweaks.config.category.gameplay.desc": "Optional block placement assistance.",
+  "gameplaytweaks.config.category.trial_chambers": "Trial Chambers",
+  "gameplaytweaks.config.category.trial_chambers.desc": "Let Trial Chamber vaults reward the same player again after a while. Applies to the world's server: in singleplayer and LAN it is this setting, on a dedicated server it is the server's config/gameplaytweaks-server.properties.",
   "gameplaytweaks.config.fog.overworld": "Overworld fog: %s",
   "gameplaytweaks.config.fog.nether": "Nether fog: %s",
   "gameplaytweaks.config.fog.end": "End fog: %s",
   "gameplaytweaks.config.fullbright": "Fullbright: %s",
   "gameplaytweaks.config.light_mesh": "Mob spawn light mesh: %s",
   "gameplaytweaks.config.light_mesh_opacity": "Light mesh opacity: %s",
-  "gameplaytweaks.config.bridging": "Bedrock-style bridging: %s"
+  "gameplaytweaks.config.bridging": "Bedrock-style bridging: %s",
+  "gameplaytweaks.config.villager_inventory": "Show villager inventory: %s",
+  "gameplaytweaks.config.protect_budding_amethyst": "Protect budding amethyst: %s",
+  "gameplaytweaks.config.renewable_vaults": "Renewable vaults: %s",
+  "gameplaytweaks.config.vault_cooldown": "Vault renewal time: %s",
+  "gameplaytweaks.villager_inventory.title": "Villager inventory",
+  "gameplaytweaks.villager_inventory.empty": "Empty"
 }

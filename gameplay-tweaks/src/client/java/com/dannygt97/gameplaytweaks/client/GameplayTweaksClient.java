@@ -8,5 +8,6 @@ public final class GameplayTweaksClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		GameplayTweaksConfig.load();
 		SpawnLightOverlay.init();
+		VillagerInventoryOverlay.init();
 	}
 }
