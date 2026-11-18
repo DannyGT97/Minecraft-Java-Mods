@@ -10,6 +10,7 @@
   "environment": "*",
   "entrypoints": {
     "main": ["com.dannygt97.treechopper.TreeChopper"],
+    "client": ["com.dannygt97.treechopper.client.TreeChopperClient"],
     "modmenu": ["com.dannygt97.treechopper.client.TreeChopperModMenu"]
   },
   "mixins": ["treechopper.mixins.json"],

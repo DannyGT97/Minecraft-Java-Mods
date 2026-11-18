@@ -37,7 +37,8 @@ public final class PlayerPlacedBlocks {
 	// tree decorations, the creaking heart of a pale oak, and the nether tree canopy blocks.
 	public static boolean shouldTrack(final BlockState state) {
 		return state.is(BlockTags.LOGS) || state.is(Blocks.CREAKING_HEART) || state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MANGROVE_PROPAGULE)
-			|| state.is(Blocks.VINE) || state.is(Blocks.PALE_HANGING_MOSS) || isNetherCanopy(state);
+			|| state.is(Blocks.VINE) || state.is(Blocks.PALE_HANGING_MOSS)
+			|| state.is(Blocks.SHELF_MUSHROOM) || isNetherCanopy(state);
 	}
 
 	public static boolean isNetherCanopy(final BlockState state) {

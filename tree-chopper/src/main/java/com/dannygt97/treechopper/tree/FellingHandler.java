@@ -36,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +52,7 @@ public class FellingHandler {
 	private static final int MAX_LOGS = 512;
 	private static final int MAX_LEAVES = 1024;
 	private static final int MAX_TREE_DECORATIONS = 1024;
-	private static final int MAX_NETHER_CANOPY = 1024;
+	private static final int MAX_NETHER_CANOPY = 2048;
 	private static final int MAX_ORPHAN_GROUP = 200;
 	// Deeper than any branch hangs, so a column of logs this tall is a trunk.
 	private static final int MAX_TRUNK_COLUMN = 64;
@@ -66,7 +67,16 @@ public class FellingHandler {
 	private static final int MAX_LOG_EFFECTS = 8;
 	private static final int MAX_LEAF_EFFECTS = 4;
 	private static final List<PendingSapling> PENDING_SAPLINGS = new ArrayList<>();
+	private static final Map<UUID, Boolean> AUTO_SAPLING_PREFERENCES = new HashMap<>();
 	private static long tickCounter;
+
+	public static void setAutoSaplingPreference(final UUID playerId, final boolean enabled) {
+		AUTO_SAPLING_PREFERENCES.put(playerId, enabled);
+	}
+
+	public static void clearAutoSaplingPreference(final UUID playerId) {
+		AUTO_SAPLING_PREFERENCES.remove(playerId);
+	}
 
 	public static void init() {
 		PlayerBlockBreakEvents.AFTER.register(FellingHandler::onBlockBroken);
@@ -101,6 +111,19 @@ public class FellingHandler {
 		if (nether && !TreeChopperConfig.isNetherFellingEnabled()) {
 			return;
 		}
+		NetherStemFootprint netherFootprint = nether ? findNetherStemFootprint(serverLevel, pos, logBlock) : null;
+		if (netherFootprint != null && netherFootprint.thick()) {
+			// Naturally generated huge fungi sometimes have a 3x3 stem footprint. Wait until every
+			// support in this layer is cut, so breaking one column cannot detach the other columns.
+			for (int dx = -1; dx <= 1; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					BlockPos support = new BlockPos(netherFootprint.centerX() + dx, pos.getY(), netherFootprint.centerZ() + dz);
+					if (!support.equals(pos) && isNaturalLog(serverLevel, support, logBlock)) {
+						return;
+					}
+				}
+			}
+		}
 
 		// A thick multi-log trunk (dark oak/pale oak's 2x2 base, a mega spruce/jungle trunk grown
 		// from 4 saplings) still has another log of the same type standing right beside this one
@@ -109,13 +132,19 @@ public class FellingHandler {
 		// finally clears that whole layer (no matching neighbor left at this height) triggers the
 		// fell. A normal single-wide trunk never has a same-height neighbor at all, so this never
 		// holds back felling for the common case. Logs the player placed next to the trunk don't
-		// count - they are not part of the tree.
-		for (Direction dir : Direction.Plane.HORIZONTAL) {
-			BlockPos neighborPos = pos.relative(dir);
-			BlockState neighbor = serverLevel.getBlockState(neighborPos);
-			if (neighbor.is(BlockTags.LOGS) && sameWoodFamily(logBlock, neighbor.getBlock())
-				&& !PlayerPlacedBlocks.isPlaced(serverLevel, neighborPos)) {
-				return;
+		// count - they are not part of the tree. Both logs must belong to a vertical column: the
+		// horizontal arms of a poplar's branches (or any sideways branch) sit beside other logs of
+		// their own tree without being a thick trunk, and holding back there would leave the rest
+		// of the arm hanging in the air.
+		if (isInVerticalColumn(serverLevel, pos, logBlock)) {
+			for (Direction dir : Direction.Plane.HORIZONTAL) {
+				BlockPos neighborPos = pos.relative(dir);
+				BlockState neighbor = serverLevel.getBlockState(neighborPos);
+				if (neighbor.is(BlockTags.LOGS) && sameWoodFamily(logBlock, neighbor.getBlock())
+					&& !PlayerPlacedBlocks.isPlaced(serverLevel, neighborPos)
+					&& isInVerticalColumn(serverLevel, neighborPos, logBlock)) {
+					return;
+				}
 			}
 		}
 		// The same goes for a thick trunk cleared from two opposite corners: its last base log is
@@ -147,7 +176,8 @@ public class FellingHandler {
 		// Logs the player placed are skipped outright, so a log house or tree house touching the
 		// trunk is never pulled into the fell (nor is anything only reachable through it).
 		Set<BlockPos> logs = new HashSet<>();
-		floodFillLogs(serverLevel, logs, pos, logBlock);
+		MangroveNeighbors mangroveNeighbors = isMangrove(logBlock) ? scanOtherMangroveTrunks(serverLevel, pos, logBlock) : null;
+		floodFillLogs(serverLevel, logs, pos, logBlock, netherFootprint, mangroveNeighbors);
 
 		// Only a real tree gets felled: it must carry a natural canopy (leaves that vanilla itself
 		// would decay, i.e. not the persistent ones a player places; wart blocks/shroomlight for
@@ -155,10 +185,10 @@ public class FellingHandler {
 		// pillars have none, so they are left alone even when nothing is recorded for them.
 		Set<BlockPos> canopy;
 		if (nether) {
-			canopy = collectNetherCanopy(serverLevel, pos, logs);
+			canopy = collectNetherCanopy(serverLevel, pos, logBlock, netherFootprint);
 		} else {
 			canopy = collectLeaves(serverLevel, logs, pos);
-			canopy.addAll(collectTreeDecorations(serverLevel, logBlock, pos, logs, canopy));
+			canopy.addAll(collectTreeDecorations(serverLevel, logBlock, pos, logs, canopy, mangroveNeighbors));
 		}
 		if (canopy.isEmpty()) {
 			return;
@@ -166,7 +196,9 @@ public class FellingHandler {
 
 		// A log below the cut that was held up only by the logs being felled (a leaning mangrove or
 		// acacia branch, a root-side log) would be left hanging in the air; it goes with the tree.
-		Set<BlockPos> orphans = collectOrphanLogs(serverLevel, logs, canopy, pos, logBlock);
+		// Nether fungus stems are generated as vertical columns (sometimes a 3x3 support footprint).
+		// Searching around the hat is unsafe: adjacent hats can touch, and would pull other trees' stems in.
+		Set<BlockPos> orphans = nether ? Set.of() : collectOrphanLogs(serverLevel, logs, canopy, pos, logBlock);
 		if (!orphans.isEmpty()) {
 			logs.addAll(orphans);
 			if (!nether) {
@@ -193,7 +225,7 @@ public class FellingHandler {
 			}
 		}
 
-		if (TreeChopperConfig.isAutoSaplingPlacement()) {
+		if (AUTO_SAPLING_PREFERENCES.getOrDefault(player.getUUID(), TreeChopperConfig.isAutoSaplingPlacement())) {
 			replant(serverLevel, player, logBlock, pos, logs);
 		}
 	}
@@ -247,22 +279,86 @@ public class FellingHandler {
 		return result;
 	}
 
-	private static void floodFillLogs(final ServerLevel level, final Set<BlockPos> logs, final BlockPos origin, final Block logBlock) {
-		Identifier id = BuiltInRegistries.BLOCK.getKey(logBlock);
-		String family = id.getNamespace().equals("minecraft") ? woodFamily(id.getPath()) : "";
-		boolean mangrove = family.equals("mangrove");
+	// HugeFungusFeature generates either a one-block stem or a 3x3 stem whose center and four
+	// cardinal columns repeat vertically (the four corners are occasional). The cut block is
+	// already gone in the AFTER event, so recognize that repeated cross in nearby stem layers.
+	private static NetherStemFootprint findNetherStemFootprint(
+		final ServerLevel level, final BlockPos origin, final Block logBlock
+	) {
+		int[][] cross = {{0, 0}, {-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+		NetherStemFootprint best = null;
+		int bestScore = 0;
+		int bestDistance = Integer.MAX_VALUE;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dz = -1; dz <= 1; dz++) {
+				int centerX = origin.getX() + dx;
+				int centerZ = origin.getZ() + dz;
+				int score = 0;
+				int strongLayers = 0;
+				for (int dy = -8; dy <= 8; dy++) {
+					int y = origin.getY() + dy;
+					if (y == origin.getY()) continue;
+					int layer = 0;
+					for (int[] offset : cross) {
+						BlockPos sample = new BlockPos(centerX + offset[0], y, centerZ + offset[1]);
+						if (level.isLoaded(sample) && isNaturalLog(level, sample, logBlock)) layer++;
+					}
+					score += layer;
+					if (layer >= 4) strongLayers++;
+				}
+				int distance = Math.abs(dx) + Math.abs(dz);
+				if (strongLayers >= 2 && score >= 9
+					&& (score > bestScore || (score == bestScore && distance < bestDistance))) {
+					best = new NetherStemFootprint(centerX, centerZ, true);
+					bestScore = score;
+					bestDistance = distance;
+				}
+			}
+		}
+		return best != null ? best : new NetherStemFootprint(origin.getX(), origin.getZ(), false);
+	}
+
+	private record NetherStemFootprint(int centerX, int centerZ, boolean thick) {
+		boolean contains(final BlockPos pos) {
+			int radius = thick ? 1 : 0;
+			return Math.abs(pos.getX() - centerX) <= radius && Math.abs(pos.getZ() - centerZ) <= radius;
+		}
+	}
+
+	private static void floodFillLogs(
+		final ServerLevel level, final Set<BlockPos> logs, final BlockPos origin, final Block logBlock,
+		final @Nullable NetherStemFootprint netherFootprint, final @Nullable MangroveNeighbors mangroveNeighbors
+	) {
+		if (mangroveNeighbors != null) {
+			collectMangroveLogs(level, logs, origin, logBlock, mangroveNeighbors);
+			return;
+		}
+		if (netherFootprint != null) {
+			// A fungus stem can have wart blocks or a gap between stem segments. Its known footprint
+			// is a safer ownership boundary than connectivity, so collect every natural stem above
+			// the cut within those columns, including segments that are not touching each other.
+			int radius = netherFootprint.thick() ? 1 : 0;
+			for (int dx = -radius; dx <= radius && logs.size() < MAX_LOGS; dx++) {
+				for (int dz = -radius; dz <= radius && logs.size() < MAX_LOGS; dz++) {
+					for (int y = origin.getY(); y <= origin.getY() + MAX_TRUNK_COLUMN && logs.size() < MAX_LOGS; y++) {
+						BlockPos candidate = new BlockPos(netherFootprint.centerX() + dx, y, netherFootprint.centerZ() + dz);
+						if (level.isLoaded(candidate) && isTrunkBlock(level, candidate, logBlock)) logs.add(candidate);
+					}
+				}
+			}
+			return;
+		}
+
 		Map<BlockPos, Boolean> standsAlone = new HashMap<>();
 		Deque<BlockPos> queue = new ArrayDeque<>();
 		Predicate<BlockPos> matches = p -> p.getY() >= origin.getY() && isTrunkBlock(level, p, logBlock)
-			&& (mangrove
-				? !isAnotherMangroveTrunkColumn(level, p, origin, logBlock)
-				: !standsAlone.computeIfAbsent(p, q -> standsOnTheGround(level, q, origin, logBlock)));
-		for (BlockPos seed : logNeighborsOf(origin, mangrove)) {
+			&& !standsAlone.computeIfAbsent(p, q -> standsOnTheGround(level, q, origin, logBlock));
+		for (BlockPos seed : logNeighborsOf(origin, false, false)) {
 			if (logs.size() >= MAX_LOGS) break;
 			if (matches.test(seed) && logs.add(seed)) queue.add(seed);
 		}
 		while (!queue.isEmpty() && logs.size() < MAX_LOGS) {
-			for (BlockPos neighbor : logNeighborsOf(queue.remove(), mangrove)) {
+			for (BlockPos neighbor : logNeighborsOf(queue.remove(), false, false)) {
 				if (logs.size() >= MAX_LOGS) break;
 				if (matches.test(neighbor) && logs.add(neighbor)) queue.add(neighbor);
 			}
@@ -283,9 +379,9 @@ public class FellingHandler {
 
 		Set<BlockPos> orphans = new HashSet<>();
 		Set<BlockPos> visited = new HashSet<>();
-		List<BlockPos> starts = new ArrayList<>(logNeighborsOf(origin, mangrove));
+		List<BlockPos> starts = new ArrayList<>(logNeighborsOf(origin, mangrove, false));
 		for (BlockPos log : felled) {
-			starts.addAll(logNeighborsOf(log, mangrove));
+			starts.addAll(logNeighborsOf(log, mangrove, false));
 		}
 		for (BlockPos removed : canopy) {
 			starts.addAll(neighborsOf(removed, true));
@@ -301,7 +397,7 @@ public class FellingHandler {
 			visited.add(start);
 			while (!queue.isEmpty() && group.size() <= MAX_ORPHAN_GROUP) {
 				BlockPos current = queue.poll();
-				for (BlockPos next : logNeighborsOf(current, mangrove)) {
+				for (BlockPos next : logNeighborsOf(current, mangrove, false)) {
 					if (candidate.test(next) && group.add(next)) {
 						visited.add(next);
 						queue.add(next);
@@ -314,8 +410,8 @@ public class FellingHandler {
 			for (BlockPos member : group) {
 				BlockPos belowPos = member.below();
 				BlockState below = level.getBlockState(belowPos);
-				if (!group.contains(belowPos) && !below.isAir() && below.getFluidState().isEmpty() && !below.is(BlockTags.LEAVES)
-					&& !canopy.contains(belowPos) && !felled.contains(belowPos)) {
+				if (!group.contains(belowPos) && !below.is(Blocks.SHELF_MUSHROOM) && !below.isAir() && !(below.getBlock() instanceof LiquidBlock)
+					&& !below.is(BlockTags.LEAVES) && !canopy.contains(belowPos) && !felled.contains(belowPos)) {
 					supported = true;
 					break;
 				}
@@ -327,7 +423,8 @@ public class FellingHandler {
 		return orphans;
 	}
 
-	private static List<BlockPos> logNeighborsOf(final BlockPos pos, final boolean mangrove) {
+	private static List<BlockPos> logNeighborsOf(final BlockPos pos, final boolean mangrove, final boolean nether) {
+		if (nether) return neighborsOf(pos, false);
 		if (!mangrove) return neighborsOf(pos, true);
 		List<BlockPos> result = new ArrayList<>(18);
 		for (Direction dir : Direction.values()) result.add(pos.relative(dir));
@@ -339,6 +436,19 @@ public class FellingHandler {
 			}
 		}
 		return result;
+	}
+
+	// Whether a natural log of the same family stands right above or below `pos` (which may itself be
+	// air already): a log in a vertical column is part of a trunk, not of a sideways branch arm.
+	private static boolean isInVerticalColumn(final ServerLevel level, final BlockPos pos, final Block logBlock) {
+		return isNaturalLog(level, pos.above(), logBlock) || isNaturalLog(level, pos.below(), logBlock);
+	}
+
+	// A solid block a log can really rest on: not air, fluid, leaves, a beehive the tree grew under its
+	// branch, a replaceable plant, nor a shelf mushroom hanging from the tree itself.
+	private static boolean isGround(final BlockState ground) {
+		return !ground.isAir() && ground.getFluidState().isEmpty() && !ground.is(BlockTags.LEAVES) && !ground.is(BlockTags.BEEHIVES)
+			&& !ground.is(Blocks.SHELF_MUSHROOM) && !ground.canBeReplaced();
 	}
 
 	private static boolean isNaturalLog(final ServerLevel level, final BlockPos pos, final Block logBlock) {
@@ -369,30 +479,120 @@ public class FellingHandler {
 			if (depth >= MAX_TRUNK_COLUMN) return true;
 			below = below.below();
 		}
-		BlockState ground = level.getBlockState(below);
-		return !ground.isAir() && ground.getFluidState().isEmpty() && !ground.is(BlockTags.LEAVES) && !ground.is(BlockTags.BEEHIVES)
-			&& !ground.canBeReplaced();
+		return isGround(level.getBlockState(below));
 	}
 
-	// A diagonal mangrove branch can touch the trunk of a second tree. That tree's own column
-	// continues below the cut; the selected tree's elevated branches do not. Keep the other trunk
-	// out of the connected set while still allowing its foliage to overlap the selected canopy.
-	private static boolean isAnotherMangroveTrunkColumn(
-		final ServerLevel level, final BlockPos candidate, final BlockPos origin, final Block logBlock
-	) {
-		if (candidate.getX() == origin.getX() && candidate.getZ() == origin.getZ()) return false;
-		int consecutiveLogs = 0;
-		for (int depth = 1; depth <= 8; depth++) {
-			BlockPos below = candidate.below(depth);
-			if (below.getY() >= origin.getY()) continue;
-			BlockState state = level.getBlockState(below);
-			if (state.is(BlockTags.LOGS) && sameWoodFamily(logBlock, state.getBlock()) && !PlayerPlacedBlocks.isPlaced(level, below)) {
-				if (++consecutiveLogs >= 2) return true;
-			} else {
-				consecutiveLogs = 0;
+	private static boolean isMangrove(final Block logBlock) {
+		Identifier id = BuiltInRegistries.BLOCK.getKey(logBlock);
+		return id.getNamespace().equals("minecraft") && woodFamily(id.getPath()).equals("mangrove");
+	}
+
+	// How far around the cut other mangrove trunks are looked for; the branches and roots of one
+	// tree reach about this far, so nothing beyond can be contested by another tree.
+	private static final int MANGROVE_SCAN_RADIUS = 14;
+	private static final int MANGROVE_ROOT_RADIUS = 9;
+
+	// The trunks of the other mangrove trees around the cut. A mangrove trunk is one straight column
+	// of logs (its branches climb a block per step sideways, so they never stack three logs in a
+	// column), which makes any column holding a run of three or more logs another tree's trunk.
+	// Swamps pack trees so tightly that branches, roots and leaves touch: without knowing where the
+	// neighbours' trunks are, one cut would take half the swamp with it.
+	private record MangroveNeighbors(Set<BlockPos> trunkLogs, List<StemColumn> columns) {}
+
+	private static MangroveNeighbors scanOtherMangroveTrunks(final ServerLevel level, final BlockPos origin, final Block logBlock) {
+		Set<BlockPos> trunkLogs = new HashSet<>();
+		List<StemColumn> columns = new ArrayList<>();
+		int minY = origin.getY() - 10;
+		int maxY = origin.getY() + MAX_TRUNK_COLUMN;
+		for (int x = origin.getX() - MANGROVE_SCAN_RADIUS; x <= origin.getX() + MANGROVE_SCAN_RADIUS; x++) {
+			for (int z = origin.getZ() - MANGROVE_SCAN_RADIUS; z <= origin.getZ() + MANGROVE_SCAN_RADIUS; z++) {
+				if ((x == origin.getX() && z == origin.getZ()) || !level.isLoaded(new BlockPos(x, origin.getY(), z))) continue;
+				List<BlockPos> run = new ArrayList<>();
+				boolean trunk = false;
+				for (int y = minY; y <= maxY + 1; y++) {
+					BlockPos p = new BlockPos(x, y, z);
+					if (y <= maxY && isNaturalLog(level, p, logBlock)) {
+						run.add(p);
+						continue;
+					}
+					// Three logs in a column, or two standing on roots or ground (a trunk can be as short as
+					// two logs). A single log on a root is not enough: the first log of a branch sits right
+					// above the roots that spread around its own trunk.
+					if (run.size() >= 3 || (run.size() == 2 && restsOnGround(level.getBlockState(run.get(0).below())))) {
+						trunkLogs.addAll(run);
+						trunk = true;
+					}
+					run.clear();
+				}
+				if (trunk) columns.add(new StemColumn(x, z));
 			}
 		}
-		return false;
+		return new MangroveNeighbors(trunkLogs, columns);
+	}
+
+	private static boolean restsOnGround(final BlockState below) {
+		return below.is(Blocks.MANGROVE_ROOTS) || below.is(Blocks.MUDDY_MANGROVE_ROOTS) || below.is(Blocks.MUD)
+			|| (isGround(below) && !below.is(Blocks.MANGROVE_PROPAGULE));
+	}
+
+	// Splits the connected mangrove logs between this tree and its neighbours by who reaches them
+	// first along the logs: the neighbours start from their trunks, this tree from its own trunk
+	// above the cut, and a log reached at the same moment stays with the neighbour. A branch that
+	// leans on another tree therefore stays with the tree it grows from.
+	private static void collectMangroveLogs(
+		final ServerLevel level, final Set<BlockPos> logs, final BlockPos origin, final Block logBlock, final MangroveNeighbors neighbors
+	) {
+		Map<BlockPos, Boolean> ours = new HashMap<>();
+		Deque<BlockPos> queue = new ArrayDeque<>();
+		for (BlockPos other : neighbors.trunkLogs()) {
+			ours.put(other, false);
+			queue.add(other);
+		}
+		List<BlockPos> sources = new ArrayList<>();
+		for (int y = origin.getY() + 1; y <= origin.getY() + MAX_TRUNK_COLUMN; y++) {
+			BlockPos column = new BlockPos(origin.getX(), y, origin.getZ());
+			if (!isTrunkBlock(level, column, logBlock)) break;
+			sources.add(column);
+		}
+		for (BlockPos seed : logNeighborsOf(origin, true, false)) {
+			if (seed.getY() >= origin.getY() && isTrunkBlock(level, seed, logBlock)) sources.add(seed);
+		}
+		for (BlockPos source : sources) {
+			if (ours.putIfAbsent(source, true) == null) queue.add(source);
+		}
+
+		while (!queue.isEmpty()) {
+			BlockPos current = queue.remove();
+			boolean owner = ours.get(current);
+			for (BlockPos next : logNeighborsOf(current, true, false)) {
+				if (ours.containsKey(next) || (owner && next.getY() < origin.getY())
+					|| Math.abs(next.getX() - origin.getX()) > MANGROVE_SCAN_RADIUS
+					|| Math.abs(next.getZ() - origin.getZ()) > MANGROVE_SCAN_RADIUS
+					|| !level.isLoaded(next) || !isTrunkBlock(level, next, logBlock)) {
+					continue;
+				}
+				ours.put(next, owner);
+				queue.add(next);
+			}
+		}
+		for (Map.Entry<BlockPos, Boolean> entry : ours.entrySet()) {
+			if (entry.getValue() && logs.size() < MAX_LOGS) logs.add(entry.getKey());
+		}
+	}
+
+	// A root belongs to the tree whose trunk is nearest to it: roots spread several blocks sideways
+	// and tangle with those of the neighbouring trees.
+	private static boolean ownsMangroveRoot(final BlockPos root, final BlockPos origin, final MangroveNeighbors neighbors) {
+		int dx = root.getX() - origin.getX();
+		int dz = root.getZ() - origin.getZ();
+		int own = dx * dx + dz * dz;
+		if (own > MANGROVE_ROOT_RADIUS * MANGROVE_ROOT_RADIUS) return false;
+		for (StemColumn other : neighbors.columns()) {
+			int ox = root.getX() - other.x();
+			int oz = root.getZ() - other.z();
+			if (ox * ox + oz * oz <= own) return false;
+		}
+		return true;
 	}
 
 	// Follow vanilla's leaf-support distance from the selected logs instead of scanning a fixed
@@ -455,10 +655,10 @@ public class FellingHandler {
 	// Collect blocks that hang from a canopy but aren't leaves themselves. Player-placed blocks are
 	// skipped; muddy mangrove roots deliberately don't match the plain-root check.
 	private static Set<BlockPos> collectTreeDecorations(
-		final ServerLevel level, final Block logBlock, final BlockPos origin, final Set<BlockPos> logs, final Set<BlockPos> leaves
+		final ServerLevel level, final Block logBlock, final BlockPos origin, final Set<BlockPos> logs, final Set<BlockPos> leaves,
+		final @Nullable MangroveNeighbors mangroveNeighbors
 	) {
-		Identifier logId = BuiltInRegistries.BLOCK.getKey(logBlock);
-		boolean mangrove = logId.getNamespace().equals("minecraft") && woodFamily(logId.getPath()).equals("mangrove");
+		boolean mangrove = mangroveNeighbors != null;
 		Set<BlockPos> decorations = new HashSet<>();
 		List<BlockPos> seeds = new ArrayList<>();
 		seeds.addAll(neighborsOf(origin, true));
@@ -470,14 +670,15 @@ public class FellingHandler {
 		}
 		floodFill(
 			level, decorations, seeds,
-			p -> isTreeDecoration(level.getBlockState(p), mangrove) && !PlayerPlacedBlocks.isPlaced(level, p),
+			p -> isTreeDecoration(level.getBlockState(p), mangrove) && !PlayerPlacedBlocks.isPlaced(level, p)
+				&& (mangroveNeighbors == null || !level.getBlockState(p).is(Blocks.MANGROVE_ROOTS) || ownsMangroveRoot(p, origin, mangroveNeighbors)),
 			true, MAX_TREE_DECORATIONS
 		);
 		return decorations;
 	}
 
 	private static boolean isTreeDecoration(final BlockState state, final boolean mangrove) {
-		return state.is(Blocks.VINE) || state.is(Blocks.PALE_HANGING_MOSS)
+		return state.is(Blocks.VINE) || state.is(Blocks.PALE_HANGING_MOSS) || state.is(Blocks.SHELF_MUSHROOM)
 			|| (mangrove && (state.is(Blocks.MANGROVE_ROOTS) || state.is(Blocks.MANGROVE_PROPAGULE)));
 	}
 
@@ -505,25 +706,96 @@ public class FellingHandler {
 	}
 
 	// Wart blocks and shroomlight connected to the felled stems, skipping any a player placed.
-	private static Set<BlockPos> collectNetherCanopy(final ServerLevel level, final BlockPos origin, final Set<BlockPos> logs) {
+	private static Set<BlockPos> collectNetherCanopy(
+		final ServerLevel level, final BlockPos origin, final Block logBlock,
+		final NetherStemFootprint footprint
+	) {
 		Set<BlockPos> canopy = new HashSet<>();
-		Deque<BlockPos> queue = new ArrayDeque<>();
-		List<BlockPos> seeds = new ArrayList<>(neighborsOf(origin, true));
-		for (BlockPos log : logs) seeds.addAll(neighborsOf(log, true));
-		for (BlockPos seed : seeds) {
-			if (canopy.size() < MAX_NETHER_CANOPY && isNaturalNetherCanopy(level, seed) && canopy.add(seed)) queue.add(seed);
+		int topY = origin.getY();
+		int stemRadius = footprint.thick() ? 1 : 0;
+		for (int dx = -stemRadius; dx <= stemRadius; dx++) {
+			for (int dz = -stemRadius; dz <= stemRadius; dz++) {
+				for (int y = origin.getY(); y <= origin.getY() + MAX_TRUNK_COLUMN; y++) {
+					BlockPos candidate = new BlockPos(footprint.centerX() + dx, y, footprint.centerZ() + dz);
+					if (level.isLoaded(candidate) && isTrunkBlock(level, candidate, logBlock)) topY = Math.max(topY, y);
+				}
+			}
 		}
-		while (!queue.isEmpty() && canopy.size() < MAX_NETHER_CANOPY) {
-			for (BlockPos next : neighborsOf(queue.remove(), true)) {
-				if (canopy.size() >= MAX_NETHER_CANOPY) break;
-				if (isNaturalNetherCanopy(level, next) && canopy.add(next)) queue.add(next);
+		Set<StemColumn> otherTrees = findOtherNetherStemColumns(level, origin, footprint, topY);
+		int hatRadius = footprint.thick() ? 4 : 3;
+		for (int dx = -hatRadius; dx <= hatRadius && canopy.size() < MAX_NETHER_CANOPY; dx++) {
+			for (int dz = -hatRadius; dz <= hatRadius && canopy.size() < MAX_NETHER_CANOPY; dz++) {
+				for (int y = topY - 16; y <= topY + 1 && canopy.size() < MAX_NETHER_CANOPY; y++) {
+					BlockPos candidate = new BlockPos(footprint.centerX() + dx, y, footprint.centerZ() + dz);
+					if (!level.isLoaded(candidate) || !isInsideNetherHat(candidate, footprint, topY, otherTrees)) continue;
+					if (isNaturalNetherCanopy(level, candidate, logBlock)) canopy.add(candidate);
+				}
 			}
 		}
 		return canopy;
 	}
 
-	private static boolean isNaturalNetherCanopy(final ServerLevel level, final BlockPos pos) {
-		return PlayerPlacedBlocks.isNetherCanopy(level.getBlockState(pos)) && !PlayerPlacedBlocks.isPlaced(level, pos);
+	// Find nearby grounded fungus stems that can own a touching section of hat. Splitting hat
+	// blocks by their nearest grounded stem prevents two same-color caps from being one BFS tree.
+	private static Set<StemColumn> findOtherNetherStemColumns(
+		final ServerLevel level, final BlockPos origin, final NetherStemFootprint footprint, final int topY
+	) {
+		Set<StemColumn> result = new HashSet<>();
+		for (int x = footprint.centerX() - 8; x <= footprint.centerX() + 8; x++) {
+			for (int z = footprint.centerZ() - 8; z <= footprint.centerZ() + 8; z++) {
+				if (footprint.contains(new BlockPos(x, origin.getY(), z))) continue;
+				for (int y = topY - 16; y <= topY + 1; y++) {
+					BlockPos candidate = new BlockPos(x, y, z);
+					if (!level.isLoaded(candidate)) continue;
+					BlockState state = level.getBlockState(candidate);
+					if (!state.is(BlockTags.LOGS) || PlayerPlacedBlocks.isPlaced(level, candidate)) continue;
+					Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+					if (!id.getNamespace().equals("minecraft")) continue;
+					String family = woodFamily(id.getPath());
+					if ((family.equals("crimson") || family.equals("warped"))
+						&& standsOnTheGround(level, candidate, origin, state.getBlock())) {
+						result.add(new StemColumn(x, z));
+						break;
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	private static boolean isInsideNetherHat(
+		final BlockPos pos, final NetherStemFootprint footprint, final int topY, final Set<StemColumn> otherTrees
+	) {
+		int radius = footprint.thick() ? 4 : 3;
+		if (!(Math.abs(pos.getX() - footprint.centerX()) <= radius
+			&& Math.abs(pos.getZ() - footprint.centerZ()) <= radius
+			&& pos.getY() >= topY - 16 && pos.getY() <= topY + 1)) return false;
+		int targetDistance = Integer.MAX_VALUE;
+		int targetRadius = footprint.thick() ? 1 : 0;
+		for (int dx = -targetRadius; dx <= targetRadius; dx++) {
+			for (int dz = -targetRadius; dz <= targetRadius; dz++) {
+				int xDistance = pos.getX() - footprint.centerX() - dx;
+				int zDistance = pos.getZ() - footprint.centerZ() - dz;
+				targetDistance = Math.min(targetDistance, xDistance * xDistance + zDistance * zDistance);
+			}
+		}
+		for (StemColumn other : otherTrees) {
+			int xDistance = pos.getX() - other.x();
+			int zDistance = pos.getZ() - other.z();
+			if (xDistance * xDistance + zDistance * zDistance <= targetDistance) return false;
+		}
+		return true;
+	}
+
+	private record StemColumn(int x, int z) {}
+
+	private static boolean isNaturalNetherCanopy(final ServerLevel level, final BlockPos pos, final Block logBlock) {
+		BlockState state = level.getBlockState(pos);
+		Identifier id = BuiltInRegistries.BLOCK.getKey(logBlock);
+		boolean matchingHat = woodFamily(id.getPath()).equals("crimson")
+			? state.is(Blocks.NETHER_WART_BLOCK) || state.is(Blocks.SHROOMLIGHT)
+			: state.is(Blocks.WARPED_WART_BLOCK) || state.is(Blocks.SHROOMLIGHT);
+		return matchingHat && !PlayerPlacedBlocks.isPlaced(level, pos);
 	}
 
 	private static void removeNetherCanopy(final ServerLevel level, final ItemStack axe, final Set<BlockPos> canopy) {
