@@ -11,7 +11,6 @@ import io.github.dannygt97.holoprint.hologram.Hologram;
 import io.github.dannygt97.holoprint.hologram.HologramRenderer;
 import io.github.dannygt97.holoprint.hologram.Verifier;
 import io.github.dannygt97.holoprint.placement.EditorKeys;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -287,7 +286,7 @@ public final class MaterialsPin {
 		return Math.round((HudText.width(graphics) - layout.width() - 8 - 4) * HudText.SCALE);
 	}
 
-	public static void render(GuiGraphicsExtractor graphics, DeltaTracker tracker) {
+	public static void render(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
 		Layout layout = layout(mc, graphics);
 		if (layout == null) {

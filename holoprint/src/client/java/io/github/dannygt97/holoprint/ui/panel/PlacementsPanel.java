@@ -181,12 +181,12 @@ public final class PlacementsPanel extends EditorPanel {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			boolean done = hologram.complete();
 			int x = getX();
 			int y = getY();
 			int color = done ? GREEN : 0xFFFFFFFF;
-			graphics.fill(x, y, x + getWidth(), y + getHeight(), isHoveredOrFocused() ? 0x66FFFFFF : 0x55000000);
+			graphics.fill(x, y, x + getWidth(), y + getHeight(), isHighlighted() ? 0x66FFFFFF : 0x55000000);
 			int bx = x + 3;
 			int by = y + 4;
 			graphics.fill(bx, by, bx + 10, by + 10, color);
@@ -254,11 +254,11 @@ public final class PlacementsPanel extends EditorPanel {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			boolean current = hologram == HologramRenderer.selectedAnywhere();
 			int x = getX();
 			int y = getY();
-			graphics.fill(x, y, x + getWidth(), y + getHeight(), isHoveredOrFocused() ? 0x66FFFFFF : 0x55000000);
+			graphics.fill(x, y, x + getWidth(), y + getHeight(), isHighlighted() ? 0x66FFFFFF : 0x55000000);
 			if (current) {
 				graphics.fill(x, y, x + 2, y + getHeight(), 0xFFFFD166);
 			}

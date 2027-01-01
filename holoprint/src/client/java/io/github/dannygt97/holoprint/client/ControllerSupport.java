@@ -24,6 +24,11 @@ public final class ControllerSupport {
 		return forced || INSTALLED && ControlifyBridge.active();
 	}
 
+	/** True while the controller's button for lowering the free camera is held. */
+	public static boolean flyingDown() {
+		return INSTALLED && ControlifyBridge.flyingDown();
+	}
+
 	/** True while a controller is connected (Controlify installed), whichever input the player is using: the settings then show a button column for it. */
 	public static boolean connected() {
 		return INSTALLED && ControlifyBridge.connected();

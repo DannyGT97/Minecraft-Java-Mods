@@ -95,8 +95,8 @@ public final class LoadPanel extends EditorPanel {
 		for (int i = 0; i < rowButtons.size(); i++) {
 			Button button = rowButtons.get(i);
 			int index = scroll + i;
-			button.visible = index < shown.size();
-			if (button.visible) {
+			button.setVisible(index < shown.size());
+			if (button.isVisible()) {
 				button.setMessage(Component.literal(shown.get(index).file().getFileName().toString()));
 			}
 		}
@@ -250,10 +250,10 @@ public final class LoadPanel extends EditorPanel {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (current.getAsBoolean()) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x55FFD166);
-			} else if (isHoveredOrFocused()) {
+			} else if (isHighlighted()) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x30FFFFFF);
 			} else {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x33000000);

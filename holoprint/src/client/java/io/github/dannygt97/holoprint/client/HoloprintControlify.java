@@ -1,9 +1,7 @@
 package io.github.dannygt97.holoprint.client;
 
-import dev.isxander.controlify.api.ControlifyApi;
-import dev.isxander.controlify.api.entrypoint.ControlifyEntrypoint;
-import dev.isxander.controlify.api.entrypoint.InitContext;
-import dev.isxander.controlify.api.entrypoint.PreInitContext;
+import dev.isxander.controlify.api.ControlifyEntrypoint;
+import dev.isxander.controlify.api.action.ActionEvents;
 import io.github.dannygt97.holoprint.placement.EditorKeys;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,18 +14,20 @@ public final class HoloprintControlify implements ControlifyEntrypoint {
 	private static final Logger LOGGER = LoggerFactory.getLogger("holoprint");
 
 	@Override
-	public void onControlifyPreInit(PreInitContext context) {
-		try {
+	public void onControlifyInitialize() {
+		ActionEvents.REGISTER_LAYERS.subscribeForever(layers -> guarded(() -> ControlifyBridge.registerLayer(layers)));
+		ActionEvents.REGISTER_ACTIONS.subscribeForever(actions -> guarded(() -> {
 			EditorKeys.init();
-			ControlifyBridge.register(context.bindings());
+			ControlifyBridge.registerActions(actions);
+		}));
+		ActionEvents.REGISTER_PROXIES.subscribeForever(proxies -> guarded(() -> ControlifyBridge.registerProxies(proxies)));
+	}
+
+	private static void guarded(Runnable register) {
+		try {
+			register.run();
 		} catch (Throwable e) {
 			LOGGER.warn("Holoprint could not register its controller bindings", e);
 		}
 	}
-
-	@Override
-	public void onControlifyInit(InitContext context) {}
-
-	@Override
-	public void onControllersDiscovered(ControlifyApi controlify) {}
 }

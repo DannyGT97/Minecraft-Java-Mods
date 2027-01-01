@@ -221,7 +221,7 @@ public final class EditorScreen extends Screen implements EditorPanel.Host {
 
 	/** Nothing behind the editor: the world stays fully visible. */
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
+	public void extractBackground(GuiGraphicsExtractor graphics) {}
 
 	@Override
 	public void tick() {
@@ -240,7 +240,7 @@ public final class EditorScreen extends Screen implements EditorPanel.Host {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		EditorPanel panel = panels.peek();
 		if (panel != null) {
 			int px = panelX(panel);
@@ -248,9 +248,9 @@ public final class EditorScreen extends Screen implements EditorPanel.Host {
 			graphics.fill(px, py, px + panel.width(), py + panel.height(), PANEL_SHADE);
 			graphics.fill(px, py + TITLE_HEIGHT - 2, px + panel.width(), py + TITLE_HEIGHT - 1, 0x40FFFFFF);
 			graphics.text(font, panel.title(), px + 8, py + 9, 0xFFFFD166, true);
-			panel.render(graphics, px, py + TITLE_HEIGHT, mouseX, mouseY);
+			panel.render(graphics, px, py + TITLE_HEIGHT, graphics.mouseX(), graphics.mouseY());
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(graphics);
 		Notices.render(graphics);
 	}
 
@@ -411,7 +411,7 @@ public final class EditorScreen extends Screen implements EditorPanel.Host {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			// Some buttons depend on the state of the editor (a finished selection, the clipboard).
 			active = tool.enabled().getAsBoolean();
 			int x = getX();

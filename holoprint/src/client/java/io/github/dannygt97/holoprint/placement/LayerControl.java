@@ -2,7 +2,6 @@ package io.github.dannygt97.holoprint.placement;
 
 import io.github.dannygt97.holoprint.hologram.HologramRenderer;
 import io.github.dannygt97.holoprint.hologram.LayerView;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -55,7 +54,7 @@ public final class LayerControl {
 	}
 
 	/** A few seconds after the layer changed, says which one it is at the top of the screen (it does not stay there). */
-	static void render(GuiGraphicsExtractor graphics, DeltaTracker tracker) {
+	static void render(GuiGraphicsExtractor graphics) {
 		if (LayerView.mode() != LayerView.Mode.SINGLE || HologramRenderer.all().isEmpty() || System.currentTimeMillis() > noteUntil) {
 			return;
 		}

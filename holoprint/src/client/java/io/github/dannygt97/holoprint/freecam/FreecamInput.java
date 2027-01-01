@@ -39,7 +39,7 @@ final class FreecamInput extends ClientInput {
 		var screen = Minecraft.getInstance().gui.screen();
 		if (screen == null || screen instanceof io.github.dannygt97.holoprint.ui.EditorScreen editor && !editor.hasPanel()) {
 			Input keys = inner.keyPresses;
-			int vertical = (keys.jump() ? 1 : 0) - (keys.shift() ? 1 : 0);
+			int vertical = (keys.jump() ? 1 : 0) - (keys.shift() || io.github.dannygt97.holoprint.client.ControllerSupport.flyingDown() ? 1 : 0);
 			Freecam.move(inner.getMoveVector(), vertical, keys.sprint());
 		}
 		this.keyPresses = Input.EMPTY;

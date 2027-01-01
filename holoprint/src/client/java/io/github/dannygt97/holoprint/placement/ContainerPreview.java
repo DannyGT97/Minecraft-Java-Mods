@@ -7,7 +7,6 @@ import io.github.dannygt97.holoprint.freecam.Freecam;
 import io.github.dannygt97.holoprint.hologram.Hologram;
 import io.github.dannygt97.holoprint.hologram.HologramRenderer;
 import io.github.dannygt97.holoprint.ui.EditorScreen;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -94,7 +93,7 @@ public final class ContainerPreview {
 	/** A container of a hologram and what it holds. */
 	public record Found(BlockPos pos, BlockState state, List<ItemStack> contents) {}
 
-	static void render(GuiGraphicsExtractor graphics, DeltaTracker tracker) {
+	static void render(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
 		Found found = aimed(mc);
 		if (found == null) {

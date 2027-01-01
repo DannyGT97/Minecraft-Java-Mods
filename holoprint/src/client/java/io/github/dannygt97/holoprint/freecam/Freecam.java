@@ -133,7 +133,7 @@ public final class Freecam {
 			return;
 		}
 		float yaw = camera.getYRot() + (float) yawDelta * LOOK_SPEED;
-		float pitch = Mth.clamp(camera.getXRot() + (float) pitchDelta * LOOK_SPEED, -90.0F, 90.0F);
+		float pitch = Math.clamp(camera.getXRot() + (float) pitchDelta * LOOK_SPEED, -90.0F, 90.0F);
 		camera.setYRot(yaw);
 		camera.setXRot(pitch);
 		// Rotation is applied at once, with no tick lag between the mouse and the picture.
@@ -179,7 +179,7 @@ public final class Freecam {
 		double dx = camera.getX() - mc.player.getX();
 		double dz = camera.getZ() - mc.player.getZ();
 		double distance = Math.sqrt(dx * dx + dz * dz);
-		double y = Mth.clamp(camera.getY(), mc.level.getMinY() - 8.0, mc.level.getMaxY() + 64.0);
+		double y = Math.clamp(camera.getY(), mc.level.getMinY() - 8.0, mc.level.getMaxY() + 64.0);
 		if (distance <= radius && y == camera.getY()) {
 			return;
 		}
@@ -194,7 +194,7 @@ public final class Freecam {
 
 	/** Mouse wheel: flying speed. */
 	public static void changeSpeed(double wheel) {
-		speed = Mth.clamp(speed * Math.pow(1.2, wheel), MIN_SPEED, MAX_SPEED);
+		speed = Math.clamp(speed * Math.pow(1.2, wheel), MIN_SPEED, MAX_SPEED);
 	}
 
 	public static double speed() {

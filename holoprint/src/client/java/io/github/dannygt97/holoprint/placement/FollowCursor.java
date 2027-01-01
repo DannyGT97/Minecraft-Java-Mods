@@ -29,7 +29,7 @@ final class FollowCursor {
 	void reset(Hologram hologram) {
 		BlockPos o = hologram.origin();
 		Vec3 centre = new Vec3(o.getX() + hologram.sizeX() / 2.0, o.getY() + hologram.sizeY() / 2.0, o.getZ() + hologram.sizeZ() / 2.0);
-		distance = Mth.clamp(Freecam.eyePosition().distanceTo(centre), MIN_DISTANCE, MAX_DISTANCE);
+		distance = Math.clamp(Freecam.eyePosition().distanceTo(centre), MIN_DISTANCE, MAX_DISTANCE);
 		nudge = BlockPos.ZERO;
 	}
 
@@ -42,7 +42,7 @@ final class FollowCursor {
 		Editor.Aim aim = Editor.aimHeld(mc, ray, distance);
 		if (aim.grounded() && aim.distance() > distance + 1.0) {
 			// It settled on terrain further away than it was held: it is held there from now on.
-			distance = Mth.clamp(aim.distance(), MIN_DISTANCE, MAX_DISTANCE);
+			distance = Math.clamp(aim.distance(), MIN_DISTANCE, MAX_DISTANCE);
 		}
 		int x = aim.pos().getX() - hologram.sizeX() / 2 + nudge.getX();
 		int z = aim.pos().getZ() - hologram.sizeZ() / 2 + nudge.getZ();

@@ -7,7 +7,6 @@ import io.github.dannygt97.holoprint.config.HoloprintConfig;
 import io.github.dannygt97.holoprint.freecam.Freecam;
 import io.github.dannygt97.holoprint.hologram.HologramRenderer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -91,7 +90,7 @@ public final class EditorHud {
 			ControllerSupport.gameGlyph("prev_slot"), ControllerSupport.gameGlyph("next_slot"), name(EditorKeys.SPEED_DOWN), name(EditorKeys.SPEED_UP), speed);
 	}
 
-	static void render(GuiGraphicsExtractor graphics, DeltaTracker tracker) {
+	static void render(GuiGraphicsExtractor graphics) {
 		if (!Editor.isActive() || !HoloprintConfig.get().showLegend) {
 			return;
 		}

@@ -2,7 +2,7 @@
 
 [Leer en español](README.es.md)
 
-A client-side Fabric mod for Minecraft 26.3 that turns schematics into holograms you can fly around, move, check and build from. Think Litematica, but simpler: a free camera, a hotbar full of tools, and nothing to configure before you start.
+A client-side Fabric mod for Minecraft 26.4.1 that turns schematics into holograms you can fly around, move, check and build from. Think Litematica, but simpler: a free camera, a hotbar full of tools, and nothing to configure before you start.
 
 Holoprint is client-only. It does not need to be installed on the server.
 
@@ -123,14 +123,14 @@ With [Controlify](https://modrinth.com/mod/controlify) installed, Holoprint work
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/) and the Fabric API for Minecraft 26.3.
-2. Put `holoprint-26.3-beta.1.jar` in your `mods` folder.
+1. Install [Fabric Loader](https://fabricmc.net/) and the Fabric API for Minecraft 26.4.1.
+2. Put `holoprint-26.4.1-beta.1.jar` in your `mods` folder.
 3. Put your schematics in the `schematics` folder of the game and press `M` in a world.
 
 ## Build from source
 
-On Windows run `gradlew.bat build` (`./gradlew build` elsewhere). The mod is left in `build/libs/holoprint-26.3-beta.1.jar`.
+On Windows run `gradlew.bat build` (`./gradlew build` elsewhere). The mod is left in `build/libs/holoprint-26.4.1-beta.1.jar`.
 
 ## Status
 
-**Beta.** The current version is `26.3-beta.1`: the version number carries the Minecraft version it is made for (26.3), and the `-beta` suffix will be dropped when it is published for real. Expect rough edges and please report them in the [issues](https://github.com/DannyGT97/Minecraft-Java-Mods/issues).
+**Beta.** The current version is `26.4.1-beta.1`: the version number carries the Minecraft version it is made for (26.4.1), and the `-beta` suffix will be dropped when it is published for real. Expect rough edges and please report them in the [issues](https://github.com/DannyGT97/Minecraft-Java-Mods/issues).

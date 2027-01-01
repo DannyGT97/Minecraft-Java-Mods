@@ -108,6 +108,8 @@ public final class EasyPlace {
 	private static long lastRotationSent = -100;
 	/** For how many ticks the use button has been held down (0 when it is not): a click with this above 0 is the game repeating a held button. */
 	private static int useHeld;
+	/** Whether the right mouse button is down, kept by MouseHandlerMixin: pressed in the game (not in a screen) and not let go of since. */
+	public static boolean rightButtonHeld;
 	/** The look direction at the last tick and for how many ticks it has not changed: the server knows a direction that has been still for a while. */
 	private static float seenYaw, seenPitch;
 	private static int stillTicks;
@@ -365,7 +367,7 @@ public final class EasyPlace {
 		shownMode = lookedMode;
 	}
 
-	private static void renderLabel(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker tracker) {
+	private static void renderLabel(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
 		BlockState state = shownState;
 		if (state == null) {
 			return;
@@ -385,7 +387,7 @@ public final class EasyPlace {
 	private static void tick(Minecraft mc) {
 		// The button counts as held while the mouse button is still down, even when the game has let go of its key (a screen opened and closed, like the
 		// sign editor): otherwise the next repeated click would look like a fresh one, and would open the editor on the sign just placed.
-		useHeld = mc.options.keyUse.isDown() || mc.mouseHandler.isRightPressed() ? useHeld + 1 : 0;
+		useHeld = mc.options.keyUse.isDown() || rightButtonHeld ? useHeld + 1 : 0;
 		fillSignEditor(mc);
 		if (mc.player != null) {
 			if (mc.player.getYRot() == seenYaw && mc.player.getXRot() == seenPitch) {
@@ -495,7 +497,7 @@ public final class EasyPlace {
 		}
 		PLACED.remove(pos.asLong());
 		// opening a screen lets go of every key, so the button is asked of the mouse itself
-		boolean held = mc.mouseHandler.isRightPressed() || mc.options.keyUse.isDown();
+		boolean held = rightButtonHeld || mc.options.keyUse.isDown();
 		for (Hologram hologram : HologramRenderer.all()) {
 			net.minecraft.world.level.block.entity.SignBlockEntity ghost = hologram.signAt(mc, pos);
 			if (ghost == null) {
@@ -971,7 +973,7 @@ public final class EasyPlace {
 	 */
 	private static Plan plan(Minecraft mc, BlockPos target, BlockState wanted, Item item) {
 		Plan plan = planClicks(mc, target, wanted, item);
-		return plan != null && item instanceof net.minecraft.world.item.PlaceOnWaterBlockItem ? aimAtWater(mc, target, plan) : plan;
+		return plan != null && item instanceof net.minecraft.world.item.PlaceOnFluidBlockItem ? aimAtWater(mc, target, plan) : plan;
 	}
 
 	/**

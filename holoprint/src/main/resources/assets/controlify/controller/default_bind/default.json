@@ -1,0 +1,7 @@
+{
+  "defaults": {
+    "holoprint:pad_back": ["controlify:button/east"],
+    "holoprint:rotate": ["controlify:button/dpad_left"],
+    "holoprint:fly_down": ["controlify:button/right_stick"]
+  }
+}

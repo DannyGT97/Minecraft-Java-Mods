@@ -22,9 +22,10 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.IndexType;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -92,7 +93,8 @@ final class RetainedMeshes {
 	private RetainedMeshes() {}
 
 	static void init() {
-		LevelRenderEvents.END_MAIN.register(RetainedMeshes::draw);
+		// After the main pass, not inside it (END_MAIN): the cells make their buffers and open a pass of their own.
+		LevelRenderEvents.AFTER_RENDER_PASS.register(RetainedMeshes::draw);
 	}
 
 	/** What is to be drawn this frame, set while the frame's submissions are collected and drawn right after the translucent features. */
@@ -122,7 +124,7 @@ final class RetainedMeshes {
 		}
 	}
 
-	private static void draw(LevelRenderContext context) {
+	private static void draw(LevelTerrainRenderContext context) {
 		for (GpuBuffer buffer; (buffer = CLOSE.poll()) != null;) {
 			buffer.close();
 		}
@@ -165,7 +167,7 @@ final class RetainedMeshes {
 		if (noFog != null) {
 			RenderSystem.setShaderFog(noFog);
 		}
-		try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "holoprint meshes", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+		try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "holoprint meshes", RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
 			// Far to near, so the translucent faces blend over one another (the nearer ones write depth and would hide the farther ones if drawn first).
 			java.util.Map<Hologram, Matrix4f> models = new java.util.IdentityHashMap<>();
 			java.util.Map<Hologram, PreparedRenderType[]> types = new java.util.IdentityHashMap<>();
@@ -177,10 +179,10 @@ final class RetainedMeshes {
 					Matrix4f model = new Matrix4f(view).translate((float) (o.getX() - camera.x), (float) (o.getY() - camera.y), (float) (o.getZ() - camera.z));
 					models.put(item.hologram(), model);
 					pair = new PreparedRenderType[] {
-						new PreparedRenderType(base.name(), base.pipeline(), base.oitPipelineSet(),
-							RenderSystem.getDynamicUniforms().writeTransform(model, normalColour, new Vector3f(), new Matrix4f()), base.scissorState(), base.textures()),
-						new PreparedRenderType(base.name(), base.pipeline(), base.oitPipelineSet(),
-							RenderSystem.getDynamicUniforms().writeTransform(model, fluidColour, new Vector3f(), new Matrix4f()), base.scissorState(), base.textures())};
+						new PreparedRenderType(base.name(), base.pipelineProvider(),
+							RenderSystem.getDynamicUniforms().writeTransform(model, normalColour, new Vector3f(), new Matrix4f()), base.textures()),
+						new PreparedRenderType(base.name(), base.pipelineProvider(),
+							RenderSystem.getDynamicUniforms().writeTransform(model, fluidColour, new Vector3f(), new Matrix4f()), base.textures())};
 					types.put(item.hologram(), pair);
 				}
 				Gpu gpu = item.mesh().gpu;
@@ -204,8 +206,8 @@ final class RetainedMeshes {
 					}
 					PreparedRenderType type = lineTypes.get(item.hologram());
 					if (type == null) {
-						type = new PreparedRenderType(lineBase.name(), lineBase.pipeline(), lineBase.oitPipelineSet(),
-							RenderSystem.getDynamicUniforms().writeTransform(models.get(item.hologram()), white, new Vector3f(), new Matrix4f()), lineBase.scissorState(), lineBase.textures());
+						type = new PreparedRenderType(lineBase.name(), lineBase.pipelineProvider(),
+							RenderSystem.getDynamicUniforms().writeTransform(models.get(item.hologram()), white, new Vector3f(), new Matrix4f()), lineBase.textures());
 						lineTypes.put(item.hologram(), type);
 					}
 					type.drawFromBuffer(new StagedVertexBuffer.ExecuteInfo(gpu.lines, lineIndices, IndexType.INT, 0, 0, gpu.lineIndexCount, PrimitiveTopology.LINES), pass);

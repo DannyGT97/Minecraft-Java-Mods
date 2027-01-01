@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -321,7 +321,7 @@ public final class HotbarTools {
 		Minecraft mc = Minecraft.getInstance();
 		int left = graphics.guiWidth() / 2 - 91;
 		int top = graphics.guiHeight() - 22;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, left, top, 182, 22);
+		graphics.blitSprite(GuiPipeline.TEXTURED, HOTBAR, left, top, 182, 22);
 		for (int which = 0; which < 9; which++) {
 			String glyph = glyph(which);
 			if (glyph == null) {
@@ -343,7 +343,7 @@ public final class HotbarTools {
 			String number = Integer.toString(which + 1);
 			graphics.text(mc.font, number, left + 19 + which * 20 - mc.font.width(number), top + 11, 0xFFA0A0A0, true);
 		}
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SELECTION, left - 1 + slot * 20, top - 1, 24, 23);
+		graphics.blitSprite(GuiPipeline.TEXTURED, SELECTION, left - 1 + slot * 20, top - 1, 24, 23);
 		java.util.List<Component> legend = legend(glyph(slot));
 		long age = System.currentTimeMillis() - lastUsed;
 		if (!legend.isEmpty()) {

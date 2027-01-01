@@ -53,7 +53,7 @@ private static final int ACTIVE_COLOR = 0xFFFFD166;
  * past the far plane of the camera: a box farther than that is drawn smaller and nearer, along the same lines of sight from the camera, so it covers the same
  * part of the screen.
  */
-private static void selectedPlacement(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+private static void selectedPlacement(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context) {
 	Hologram selected = HologramRenderer.selected();
 	if (!HoloprintConfig.get().showHolograms || selected == null || !selected.visible() || selected.sizeX() == 0) {
 		return;
@@ -98,7 +98,7 @@ private static final int SETTING_COLOR = 0xFFFFEE33;
 private static final int MAX_MARKS = 1500;
 
 /** Outlines what the last check found wrong: another block (red), the right block turned wrong (orange) and, if asked, blocks where nothing is asked (blue). */
-private static void differences(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
+private static void differences(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context) {
 	HoloprintConfig config = HoloprintConfig.get();
 	if (!config.showDifferences || !config.showHolograms) {
 		return;
@@ -120,7 +120,7 @@ private static void differences(net.fabricmc.fabric.api.client.rendering.v1.leve
 	}
 }
 
-private static void marks(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context, Hologram hologram, long[] positions, int color, Vec3 cam, double range, int baseY) {
+private static void marks(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context, Hologram hologram, long[] positions, int color, Vec3 cam, double range, int baseY) {
 	if (positions.length == 0) {
 		return;
 	}
@@ -158,7 +158,7 @@ private static void marks(net.fabricmc.fabric.api.client.rendering.v1.level.Leve
 	});
 }
 
-private static void drawBox(net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context, AABB box, int color) {
+private static void drawBox(net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext context, AABB box, int color) {
 		Vec3 cam = context.levelState().cameraRenderState.pos;
 		float x1 = (float) (box.minX - cam.x), y1 = (float) (box.minY - cam.y), z1 = (float) (box.minZ - cam.z);
 		float x2 = (float) (box.maxX - cam.x), y2 = (float) (box.maxY - cam.y), z2 = (float) (box.maxZ - cam.z);

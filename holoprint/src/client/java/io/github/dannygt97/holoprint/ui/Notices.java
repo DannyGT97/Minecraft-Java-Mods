@@ -52,7 +52,7 @@ public final class Notices {
 
 	/** Puts the notes on the HUD; the editor's window draws them itself, on top of its own panels, so the HUD leaves them to it. */
 	public static void init() {
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("holoprint", "notices"), (graphics, tracker) -> {
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("holoprint", "notices"), graphics -> {
 			if (!(Minecraft.getInstance().gui.screen() instanceof EditorScreen)) {
 				render(graphics);
 			}

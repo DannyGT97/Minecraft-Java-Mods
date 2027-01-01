@@ -360,6 +360,8 @@
   "holoprint.message.easy_no_open": "Holoprint: ese bloque se abre o se acciona, así que no se usa mientras colocas. Úsalo con la mano vacía u otro objeto, o apaga la colocación asistida.",
   "key.holoprint.pad_back": "Mando: abrir / cancelar / cerrar",
   "holoprint.controlify.category": "Holoprint",
+  "holoprint.controlify.fly_down": "Bajar la cámara",
+  "holoprint.controlify.desc.fly_down": "Baja la cámara libre mientras se mantiene pulsado el botón.",
   "holoprint.controlify.desc.pad_back": "Abre el editor. Dentro cancela lo que estés haciendo (un movimiento, una selección, una copia en la mano) y, si no hay nada que cancelar, cierra el editor.",
   "holoprint.controlify.desc.rotate": "Gira el holograma un cuarto de vuelta con el editor abierto.",
   "holoprint.controlify.desc.editor": "Abre y cierra el editor (la cámara libre).",

@@ -155,7 +155,7 @@ public final class ReplacePanel extends EditorPanel {
 		}
 		Item item = block.asItem();
 		if (item == Items.AIR) {
-			item = block.defaultBlockState().getFluidState().getType().getBucket();
+			item = BuiltInRegistries.ITEM.getValueOrThrow(block.defaultBlockState().getFluidState().getType().getBucket());
 		}
 		return new ItemStack(item);
 	}

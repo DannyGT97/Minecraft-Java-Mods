@@ -360,6 +360,8 @@
   "holoprint.message.easy_no_open": "Holoprint: that block opens or switches, so it is not used while you are placing. Use it with an empty hand or another item, or turn easy place off.",
   "key.holoprint.pad_back": "Controller: open / cancel / close",
   "holoprint.controlify.category": "Holoprint",
+  "holoprint.controlify.fly_down": "Lower the camera",
+  "holoprint.controlify.desc.fly_down": "Lowers the free camera while the button is held.",
   "holoprint.controlify.desc.pad_back": "Opens the editor. Inside it cancels what you are doing (a move, a selection, a copy in hand) and, when there is nothing to cancel, closes the editor.",
   "holoprint.controlify.desc.rotate": "Turns the hologram a quarter turn while the editor is open.",
   "holoprint.controlify.desc.editor": "Opens and closes the editor (the free camera).",

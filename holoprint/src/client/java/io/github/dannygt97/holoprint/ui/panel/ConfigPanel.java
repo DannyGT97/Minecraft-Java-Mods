@@ -500,7 +500,7 @@ public final class ConfigPanel extends EditorPanel {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
+		protected void extractContents(GuiGraphicsExtractor graphics) {}
 	}
 
 	/** The slider of the hologram opacity. */
@@ -536,10 +536,10 @@ public final class ConfigPanel extends EditorPanel {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (current) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x40FFFFFF);
-			} else if (isHoveredOrFocused()) {
+			} else if (isHighlighted()) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x20FFFFFF);
 			}
 			graphics.text(Minecraft.getInstance().font, getMessage(), getX() + 8, getY() + (getHeight() - 9) / 2 + 1,

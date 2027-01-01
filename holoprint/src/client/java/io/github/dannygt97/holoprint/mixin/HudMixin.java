@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Hud;
@@ -20,7 +19,7 @@ import net.minecraft.client.gui.contextualbar.ContextualBar;
 @Mixin(Hud.class)
 public abstract class HudMixin {
 	@Inject(method = "extractItemHotbar", at = @At("HEAD"), cancellable = true)
-	private void holoprint$hotbar(final GuiGraphicsExtractor graphics, final DeltaTracker delta, final CallbackInfo ci) {
+	private void holoprint$hotbar(final GuiGraphicsExtractor graphics, final CallbackInfo ci) {
 		if (HotbarTools.render(graphics)) {
 			ci.cancel();
 		}
@@ -36,18 +35,18 @@ public abstract class HudMixin {
 	}
 
 	@Redirect(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
-	private void holoprint$barBackground(final ContextualBar bar, final GuiGraphicsExtractor graphics, final DeltaTracker delta) {
+		target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private void holoprint$barBackground(final ContextualBar bar, final GuiGraphicsExtractor graphics) {
 		if (!Freecam.isActive()) {
-			bar.extractBackground(graphics, delta);
+			bar.extractBackground(graphics);
 		}
 	}
 
 	@Redirect(method = "extractHotbarAndDecorations", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
-	private void holoprint$barContents(final ContextualBar bar, final GuiGraphicsExtractor graphics, final DeltaTracker delta) {
+		target = "Lnet/minecraft/client/gui/contextualbar/ContextualBar;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+	private void holoprint$barContents(final ContextualBar bar, final GuiGraphicsExtractor graphics) {
 		if (!Freecam.isActive()) {
-			bar.extractRenderState(graphics, delta);
+			bar.extractRenderState(graphics);
 		}
 	}
 

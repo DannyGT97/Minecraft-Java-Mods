@@ -2,7 +2,7 @@
 
 [Read in English](README.md)
 
-Un mod de Fabric solo para el cliente, para Minecraft 26.3, que convierte esquemas en hologramas por los que puedes volar, que puedes mover, comprobar y construir. Piensa en Litematica, pero más sencillo: una cámara libre, una hotbar llena de herramientas y nada que configurar antes de empezar.
+Un mod de Fabric solo para el cliente, para Minecraft 26.4.1, que convierte esquemas en hologramas por los que puedes volar, que puedes mover, comprobar y construir. Piensa en Litematica, pero más sencillo: una cámara libre, una hotbar llena de herramientas y nada que configurar antes de empezar.
 
 Holoprint es solo de cliente. No hace falta instalarlo en el servidor.
 
@@ -123,14 +123,14 @@ Con [Controlify](https://modrinth.com/mod/controlify) instalado, Holoprint tambi
 
 ## Instalación
 
-1. Instala [Fabric Loader](https://fabricmc.net/) y la Fabric API para Minecraft 26.3.
-2. Pon `holoprint-26.3-beta.1.jar` en tu carpeta `mods`.
+1. Instala [Fabric Loader](https://fabricmc.net/) y la Fabric API para Minecraft 26.4.1.
+2. Pon `holoprint-26.4.1-beta.1.jar` en tu carpeta `mods`.
 3. Pon tus esquemas en la carpeta `schematics` del juego y pulsa `M` en un mundo.
 
 ## Compilar desde el código
 
-En Windows ejecuta `gradlew.bat build` (`./gradlew build` en otros sistemas). El mod queda en `build/libs/holoprint-26.3-beta.1.jar`.
+En Windows ejecuta `gradlew.bat build` (`./gradlew build` en otros sistemas). El mod queda en `build/libs/holoprint-26.4.1-beta.1.jar`.
 
 ## Estado
 
-**Beta.** La versión actual es `26.3-beta.1`: el número lleva la versión de Minecraft para la que está hecha (26.3) y se quitará el `-beta` cuando se publique de verdad. Pueden quedar asperezas: avísalas en los [issues](https://github.com/DannyGT97/Minecraft-Java-Mods/issues).
+**Beta.** La versión actual es `26.4.1-beta.1`: el número lleva la versión de Minecraft para la que está hecha (26.4.1) y se quitará el `-beta` cuando se publique de verdad. Pueden quedar asperezas: avísalas en los [issues](https://github.com/DannyGT97/Minecraft-Java-Mods/issues).

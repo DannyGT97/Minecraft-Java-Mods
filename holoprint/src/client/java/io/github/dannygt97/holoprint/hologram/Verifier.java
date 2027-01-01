@@ -261,7 +261,7 @@ public final class Verifier {
 	/** True when {@code world} is the block {@code wanted} asks for (or the same fluid). */
 	public static boolean isBuilt(BlockState wanted, BlockState world) {
 		return (world.getBlock() == wanted.getBlock() && !halfSlab(wanted, world))
-			|| (wanted.getBlock() instanceof LiquidBlock && world.getFluidState().getType().isSame(wanted.getFluidState().getType()) && !world.getFluidState().isEmpty())
+			|| (wanted.getBlock() instanceof LiquidBlock && world.getFluidState().getType() == wanted.getFluidState().getType() && !world.getFluidState().isEmpty())
 			// the bamboo item gives a sapling where there is no bamboo yet, which grows into the stalk by itself
 			|| (wanted.is(net.minecraft.world.level.block.Blocks.BAMBOO) && world.is(net.minecraft.world.level.block.Blocks.BAMBOO_SAPLING));
 	}
