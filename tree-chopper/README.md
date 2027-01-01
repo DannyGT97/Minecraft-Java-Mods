@@ -1,6 +1,6 @@
 # Tree Chopper
 
-Fabric mod for Minecraft 26.3. Break a log with an axe to fell the connected trunk above the cut and its attached leaf canopy. By default you can fell without sneaking; the settings let you require sneaking instead.
+Fabric mod for Minecraft 26.4.1. Break a log with an axe to fell the connected trunk above the cut and its attached leaf canopy. By default you can fell without sneaking; the settings let you require sneaking instead.
 
 - Works with any item in Minecraft's axe item tag.
 - Preserves the stump below the block you cut.
@@ -29,10 +29,10 @@ Saplings are planted half a second after the felling, so a swing that is still i
 
 ## Requirements
 
-Minecraft 26.3, Fabric Loader 0.19.5 or later, Fabric API, and Java 25. Mod Menu is optional and adds the settings button.
+Minecraft 26.4.1, Fabric Loader 0.20.0 or later, Fabric API, and Java 25. Mod Menu is optional and adds the settings button.
 
 The server controls tree felling. In dedicated multiplayer, configure `config/treechopper.properties` on the server; changing the client settings screen does not change a remote server's settings.
 
 ## Build
 
-Run gradlew.bat jar. The installable JAR is written to build/libs/tree-chopper-26.3.jar.
+Run gradlew.bat jar. The installable JAR is written to build/libs/tree-chopper-26.4.1.jar.

@@ -10,10 +10,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
@@ -130,7 +130,7 @@ public class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		// Mod Menu can render its own blurred background earlier in this frame. Avoid asking
 		// GuiRenderState to blur a second time while the config screen is being opened.
 		extractMenuBackground(graphics);
@@ -144,15 +144,15 @@ public class SettingsScreen extends Screen {
 		}
 		graphics.text(font, version, width - 6 - font.width(version), HEADER_HEIGHT - 13, 0xFF808080, true);
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, 0, HEADER_HEIGHT - 2, 0.0F, 0.0F, width, 2, 32, 2);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, height - FOOTER_HEIGHT, 0.0F, 0.0F, width, 2, 32, 2);
+		graphics.blit(GuiPipeline.TEXTURED, Screen.HEADER_SEPARATOR, 0, HEADER_HEIGHT - 2, 0.0F, 0.0F, width, 2, 32, 2);
+		graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, height - FOOTER_HEIGHT, 0.0F, 0.0F, width, 2, 32, 2);
 
 		int lineY = descriptionY;
 		for (FormattedCharSequence line : descriptionLines) {
 			graphics.text(font, line, 8, lineY, 0xFFA0A0A0, false);
 			lineY += 10;
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(graphics);
 	}
 
 	@Override
@@ -170,10 +170,10 @@ public class SettingsScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (selected) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x40FFFFFF);
-			} else if (isHoveredOrFocused()) {
+			} else if (isHighlighted()) {
 				graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x20FFFFFF);
 			}
 			graphics.text(Minecraft.getInstance().font, getMessage(), getX() + 8, getY() + (getHeight() - 9) / 2 + 1,

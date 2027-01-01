@@ -65,7 +65,7 @@ Provides visual options and gameplay convenience features for the client.
 
 ## Requirements and installation
 
-The projects target **Minecraft Java 26.3**, **Fabric Loader 0.19.5 or newer**, **Fabric API**, and **Java 25**. Mod Menu is optional and adds access to settings for mods that support it.
+The projects target **Minecraft Java 26.4.1**, **Fabric Loader 0.20.0 or newer**, **Fabric API**, and **Java 25**. Mod Menu is optional and adds access to settings for mods that support it.
 
 1. Download the mod's JAR from that project's `build/libs` folder, or build it using that project's README.
 2. Put the JAR in the `mods` folder of a Fabric installation.
@@ -143,7 +143,7 @@ Ofrece ajustes visuales y funciones de comodidad para el cliente.
 
 ## Requisitos e instalación
 
-Los proyectos están preparados para **Minecraft Java 26.3**, **Fabric Loader 0.19.5 o posterior**, **Fabric API** y **Java 25**. Mod Menu es opcional y añade acceso a los ajustes de los mods que lo integran.
+Los proyectos están preparados para **Minecraft Java 26.4.1**, **Fabric Loader 0.20.0 o posterior**, **Fabric API** y **Java 25**. Mod Menu es opcional y añade acceso a los ajustes de los mods que lo integran.
 
 1. Descarga el JAR del mod que quieras usar desde la carpeta `build/libs` de su proyecto, o compílalo siguiendo el README de ese proyecto.
 2. Coloca el JAR en la carpeta `mods` de una instalación con Fabric.

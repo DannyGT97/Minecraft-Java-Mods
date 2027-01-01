@@ -101,7 +101,9 @@ public final class HotbarPresetsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		extractMenuBackground(graphics);
 		int center = width / 2;
 		graphics.text(font, title, center - font.width(title) / 2, rowsTop - 24, 0xFFFFFFFF, true);
@@ -130,7 +132,7 @@ public final class HotbarPresetsScreen extends Screen {
 				}
 			}
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		super.extractRenderState(graphics);
 	}
 
 	private void drawPreviewFrame(GuiGraphicsExtractor graphics, int y) {

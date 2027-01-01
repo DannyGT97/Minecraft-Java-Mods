@@ -17,8 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class FogRendererMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void gameplaytweaks$disableDimensionFog(Camera camera, int viewDistance, DeltaTracker deltaTracker,
-			float partialTick, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
-		if (camera.getFluidInCamera() != FogType.NONE) return;
+			float partialTick, ClientLevel level, boolean flag, CallbackInfoReturnable<FogData> cir) {
+		if (camera.getFogType() != FogType.NONE) return;
 
 		String dimension = level.dimension().equals(Level.OVERWORLD) ? "overworld"
 			: level.dimension().equals(Level.NETHER) ? "nether"

@@ -1,6 +1,6 @@
 # Gameplay Tweaks
 
-A Fabric mod for Minecraft Java 26.3 with optional visual and gameplay convenience features.
+A Fabric mod for Minecraft Java 26.4.1 with optional visual and gameplay convenience features.
 
 ## Features
 
@@ -40,17 +40,17 @@ Use the bridging feature and renewable vaults only in singleplayer or on small p
 
 ## Requirements
 
-Minecraft 26.3, Fabric Loader 0.19.5 or newer, Fabric API, and Java 25. Mod Menu is optional and adds the settings button.
+Minecraft 26.4.1, Fabric Loader 0.20.0 or newer, Fabric API, and Java 25. Mod Menu is optional and adds the settings button.
 
 ## Build
 
-Run `gradlew.bat jar`. The JAR is written to `build/libs/gameplay-tweaks-26.3.jar`.
+Run `gradlew.bat jar`. The JAR is written to `build/libs/gameplay-tweaks-26.4.1.jar`.
 
 ---
 
 # Gameplay Tweaks
 
-Mod Fabric para Minecraft Java 26.3 con funciones visuales y opciones de comodidad para jugar.
+Mod Fabric para Minecraft Java 26.4.1 con funciones visuales y opciones de comodidad para jugar.
 
 ## Funciones
 
@@ -90,8 +90,8 @@ Usa el bridging y las cámaras renovables solo en un mundo individual o en servi
 
 ## Requisitos
 
-Minecraft 26.3, Fabric Loader 0.19.5 o posterior, Fabric API y Java 25. Mod Menu es opcional y añade el botón de ajustes.
+Minecraft 26.4.1, Fabric Loader 0.20.0 o posterior, Fabric API y Java 25. Mod Menu es opcional y añade el botón de ajustes.
 
 ## Compilar
 
-Ejecuta `gradlew.bat jar`. El JAR se genera en `build/libs/gameplay-tweaks-26.3.jar`.
+Ejecuta `gradlew.bat jar`. El JAR se genera en `build/libs/gameplay-tweaks-26.4.1.jar`.

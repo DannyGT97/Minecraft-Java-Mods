@@ -1,6 +1,6 @@
 # Hastemine
 
-Mod Fabric para Minecraft 26.3 que acerca el minado con Prisa a Bedrock Edition: deepslate (y, si quieres, cobblestone) instantáneas con Prisa II como la piedra, deepslate a velocidad de piedra con cualquier pico, y troncos del Overworld con el escalado de Prisa de Bedrock. Antes se llamaba Hastestone.
+Mod Fabric para Minecraft 26.4.1 que acerca el minado con Prisa a Bedrock Edition: deepslate (y, si quieres, cobblestone) instantáneas con Prisa II como la piedra, deepslate a velocidad de piedra con cualquier pico, y troncos del Overworld con el escalado de Prisa de Bedrock. Antes se llamaba Hastestone.
 
 - **Deepslate instantánea con Prisa II** (activada por defecto): con Prisa II (un beacon, una poción...), la deepslate se rompe de golpe siempre que la piedra lo haría con el mismo pico y los mismos encantamientos. Incluye todas sus variantes: adoquinada, pulida, ladrillos, baldosas, cincelada y sus losas, escaleras y muros.
 - **Deepslate a velocidad de piedra** (desactivada por defecto): la deepslate tarda exactamente lo mismo que la piedra con la herramienta que lleves, con o sin beacon. Cada pico (madera, piedra, hierro, diamante, netherite) conserva su propio tiempo de piedra.
@@ -30,8 +30,8 @@ El cálculo del minado lo hacen tanto el cliente (para predecir) como el servido
 
 ## Requisitos
 
-Minecraft 26.3, Fabric Loader 0.19.5 o posterior, Fabric API y Java 25. Mod Menu es opcional.
+Minecraft 26.4.1, Fabric Loader 0.20.0 o posterior, Fabric API y Java 25. Mod Menu es opcional.
 
 ## Compilar
 
-En Windows ejecuta gradlew.bat jar. El mod compilado queda en build/libs/hastemine-26.3.jar.
+En Windows ejecuta gradlew.bat jar. El mod compilado queda en build/libs/hastemine-26.4.1.jar.

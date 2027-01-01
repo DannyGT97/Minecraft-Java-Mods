@@ -24,8 +24,8 @@ Disponibles en Mod Menu (Mods > Inventory Filters > Configure) o en `config/inve
 
 ## Requisitos
 
-Minecraft 26.3, Fabric Loader 0.19.5 o posterior, Fabric API y Java 25. Mod Menu es opcional y añade el botón de ajustes.
+Minecraft 26.4.1, Fabric Loader 0.20.0 o posterior, Fabric API y Java 25. Mod Menu es opcional y añade el botón de ajustes.
 
 ## Compilar
 
-En Windows ejecuta gradlew.bat jar. El mod compilado queda en build/libs/inventory-filters-26.3.jar. Copia ese archivo en la carpeta mods junto con Fabric API. En multijugador debe estar instalado tanto en el cliente como en el servidor.
+En Windows ejecuta gradlew.bat jar. El mod compilado queda en build/libs/inventory-filters-26.4.1.jar. Copia ese archivo en la carpeta mods junto con Fabric API. En multijugador debe estar instalado tanto en el cliente como en el servidor.

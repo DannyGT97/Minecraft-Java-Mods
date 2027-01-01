@@ -95,7 +95,7 @@ public final class VillagerInventoryOverlay {
 		inventory = List.of();
 	}
 
-	private static void render(final GuiGraphicsExtractor graphics, final net.minecraft.client.DeltaTracker deltaTracker) {
+	private static void render(final GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!GameplayTweaksConfig.isVillagerInventoryEnabled() || minecraft.player == null || minecraft.level == null
 			|| targetEntityId < 0 || inventoryEntityId != targetEntityId) return;
